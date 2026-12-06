@@ -13,6 +13,24 @@ app.get("/", (_req, res) => {
 
 // Do not change code above this line
 
+// ══ API de timestamps ───────────────────────────────────
+// Las declaraciones import de ESM se evalúan antes que el resto del
+// módulo, así que pueden ir aquí sin modificar el código de la plantilla.
+import { loadConfig } from "./src/config/index.js";
+import { buildTimestampRouter } from "./src/container.js";
+import { notFoundHandler } from "./src/middlewares/not-found.middleware.js";
+import { errorHandler } from "./src/middlewares/error-handler.middleware.js";
+
+// Las fechas sin zona horaria ("05 October 2011") se interpretan en esta
+// zona; por defecto UTC, para responder igual en cualquier servidor
+process.env.TZ = loadConfig().timeZone;
+
+app.use("/api", buildTimestampRouter());
+
+// Siempre al final: primero las rutas inexistentes, luego los errores
+app.use(notFoundHandler);
+app.use(errorHandler);
+
 // Do not change code below this line
 
 const PORT = 8000;
